@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindRoom — Guesstimates &amp; Thinking Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <div id="reaction-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home">
+        <span class="brand-icon" aria-hidden="true">🧠</span>
+        <div>
+          <span class="brand-name">MindRoom</span>
+          <span class="brand-sub">Mental Games Arcade</span>
+        </div>
+        <span id="network-badge" class="status-dot-pill" title="Multiplayer mode">Connecting…</span>
+      </div>
+
+      <div class="topbar-right">
+        <div id="room-pill" class="room-pill hidden">
+          <span class="room-pill-label">ROOM</span>
+          <strong id="topbar-code" class="mono">----</strong>
+          <button id="copy-link-top" class="btn-mini" type="button" aria-label="Copy room invite link">Copy Link</button>
+        </div>
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle light / dark theme">☀</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- HOME SCREEN -->
+    <main id="screen-home" class="screen">
+      <section class="hero-card" aria-labelledby="hero-title">
+        <span class="hero-badge">Free Forever • GitHub Pages Ready • Phone &amp; Laptop</span>
+        <h1 id="hero-title">Guesstimate, Bluff &amp; Outsmart Your Friends</h1>
+        <p class="hero-desc">
+          Pick a mind-bending question like <em>"How many shoes are made every day?"</em>, crunch quick back-of-the-envelope math, predict your friends' choices, or dodge classic cognitive traps.
+        </p>
+      </section>
+
+      <section class="card profile-card" aria-label="Player profile">
+        <div class="field-row">
+          <div class="field grow">
+            <label for="player-name">Your Nickname</label>
+            <input id="player-name" type="text" maxlength="20" placeholder="e.g. Arjun, Maya, ChaosKing" autocomplete="nickname" />
+          </div>
+          <div class="field">
+            <label id="avatar-label">Choose Avatar</label>
+            <div id="avatar-picker" class="avatar-picker" role="group" aria-labelledby="avatar-label"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="home-actions-grid">
+        <section class="card action-card" aria-labelledby="host-heading">
+          <div>
+            <h2 id="host-heading">Host a Room</h2>
+            <p class="muted">Create a live multiplayer room in 1 click and share the invite link in your group chat.</p>
+          </div>
+          <button id="btn-create-room" class="btn btn-primary btn-lg" type="button">Create Room</button>
+        </section>
+
+        <section class="card action-card" aria-labelledby="join-heading">
+          <div>
+            <h2 id="join-heading">Join Friends</h2>
+            <p class="muted">Got a 4-letter room code? Type it below to jump straight in.</p>
+          </div>
+          <div class="join-row">
+            <label for="join-code" class="sr-only">Room code</label>
+            <input id="join-code" class="code-input mono" type="text" maxlength="6" placeholder="CODE" autocomplete="off" />
+            <button id="btn-join-room" class="btn btn-accent btn-lg" type="button">Join</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="modes-preview" aria-label="Included games">
+        <article class="mode-chip">
+          <span class="mode-emoji" aria-hidden="true">🎯</span>
+          <div>
+            <strong>Fermi Showdown</strong>
+            <p>Wild guesstimates + Clue Tokens + side-bets on whose estimate is closest.</p>
+          </div>
+        </article>
+        <article class="mode-chip">
+          <span class="mode-emoji" aria-hidden="true">📐</span>
+          <div>
+            <strong>Range Sniper</strong>
+            <p>Guess a Min–Max interval. Tighter ranges win massive points if the truth fits inside.</p>
+          </div>
+        </article>
+        <article class="mode-chip">
+          <span class="mode-emoji" aria-hidden="true">🃏</span>
+          <div>
+            <strong>Mind-Read</strong>
+            <p>2/3 of the Average, Lowest Unique Number &amp; Greed Traps against friends.</p>
+          </div>
+        </article>
+        <article class="mode-chip">
+          <span class="mode-emoji" aria-hidden="true">🔮</span>
+          <div>
+            <strong>Poll Oracle</strong>
+            <p>Answer spicy Yes/No dilemmas &amp; predict what % of your friends said Yes!</p>
+          </div>
+        </article>
+        <article class="mode-chip">
+          <span class="mode-emoji" aria-hidden="true">🧩</span>
+          <div>
+            <strong>Brain Traps</strong>
+            <p>Cognitive illusions &amp; paradoxes where your gut instinct tries to trick you.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- LOBBY SCREEN -->
+    <main id="screen-lobby" class="screen hidden">
+      <section class="card lobby-header-card">
+        <div>
+          <span class="small-label">Share Room Code or Link</span>
+          <div class="big-code-row">
+            <span id="lobby-code" class="big-code mono">----</span>
+            <button id="btn-copy-invite" class="btn btn-secondary" type="button">📋 Copy Invite Link</button>
+          </div>
+        </div>
+        <div class="lobby-count-badge">
+          <span id="lobby-player-count" class="mono">1 Player Ready</span>
+        </div>
+      </section>
+
+      <div class="lobby-grid">
+        <section class="card" aria-labelledby="choose-game-heading">
+          <div class="section-head">
+            <h2 id="choose-game-heading">Choose Game</h2>
+            <span id="host-only-badge" class="badge hidden">Host Controls</span>
+          </div>
+          <div id="mode-selector" class="mode-cards" role="radiogroup" aria-labelledby="choose-game-heading"></div>
+
+          <div class="settings-grid">
+            <div class="field" id="wrap-category">
+              <label for="setting-category">Topic Pack</label>
+              <select id="setting-category"></select>
+            </div>
+            <div class="field">
+              <label for="setting-rounds">Rounds</label>
+              <select id="setting-rounds">
+                <option value="3">3 Rounds (Quick)</option>
+                <option value="5" selected>5 Rounds (Standard)</option>
+                <option value="7">7 Rounds (Party)</option>
+                <option value="10">10 Rounds (Marathon)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="setting-timer">Guess Timer</label>
+              <select id="setting-timer">
+                <option value="30">30s (Blitz)</option>
+                <option value="45" selected>45s (Classic)</option>
+                <option value="60">60s (Thinker)</option>
+                <option value="90">90s (Deep Math)</option>
+              </select>
+            </div>
+            <div class="field" id="wrap-betting">
+              <label for="setting-betting">Side-Betting</label>
+              <select id="setting-betting">
+                <option value="true" selected>On (Bet on closest guess)</option>
+                <option value="false">Off (Pure guessing)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="custom-q-box" id="wrap-custom-q">
+            <button id="btn-toggle-custom" class="btn btn-ghost btn-sm" type="button" aria-expanded="false">
+              <span>➕ Add Custom / Inside-Joke Question (<span id="custom-q-count">0</span> queued)</span>
+            </button>
+            <div id="custom-q-panel" class="custom-q-panel hidden">
+              <div class="field">
+                <label for="cq-prompt">Question</label>
+                <input id="cq-prompt" type="text" maxlength="220" placeholder="e.g. How many cups of chai does Rohit drink in a year?" />
+              </div>
+              <div class="field-row">
+                <div class="field grow">
+                  <label for="cq-answer">Exact Answer (supports K, M, Lakh, Cr)</label>
+                  <input id="cq-answer" type="text" placeholder="e.g. 1200 or 2.5M" />
+                </div>
+                <div class="field grow">
+                  <label for="cq-unit">Unit</label>
+                  <input id="cq-unit" type="text" maxlength="40" placeholder="e.g. cups / year" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="cq-hint">Optional Hint</label>
+                <input id="cq-hint" type="text" maxlength="200" placeholder="e.g. At least 3 cups a day!" />
+              </div>
+              <button id="btn-add-custom" class="btn btn-secondary btn-sm" type="button">Save Custom Question</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card players-panel" aria-labelledby="players-heading">
+          <div class="section-head">
+            <h2 id="players-heading">Players in Room</h2>
+          </div>
+          <div id="lobby-players" class="player-list"></div>
+          <div class="lobby-start-area">
+            <button id="btn-start-game" class="btn btn-primary btn-lg full-width hidden" type="button">🚀 Start Game</button>
+            <div id="waiting-host-msg" class="waiting-banner hidden">Waiting for the host to start the game...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main id="screen-game" class="screen hidden">
+      <div class="game-hud card">
+        <div class="hud-left">
+          <span id="hud-round" class="badge badge-accent mono">Round 1 / 5</span>
+          <span id="hud-mode" class="badge">Fermi Showdown</span>
+          <span id="hud-clues" class="badge badge-gold">💡 2 Clues</span>
+        </div>
+        <div class="hud-right">
+          <div id="timer-box" class="timer-box mono">
+            <span id="timer-text">45s</span>
+          </div>
+          <button id="btn-host-skip" class="btn btn-ghost btn-sm hidden" type="button" title="End phase early">Skip ⏭</button>
+        </div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- GUESSING VIEW -->
+      <section id="view-guessing" class="card question-card hidden">
+        <div class="question-meta">
+          <span id="q-category" class="badge">Category</span>
+          <span id="q-unit" class="unit-pill">unit</span>
+        </div>
+        <h2 id="q-prompt" class="question-text">Question prompt...</h2>
+        <div id="q-hint-box" class="hint-box hidden" role="note"></div>
+
+        <!-- Fermi Showdown Input -->
+        <div id="input-fermi" class="guess-input-area hidden">
+          <label for="fermi-input">Your Guesstimate</label>
+          <div class="big-input-wrap">
+            <input id="fermi-input" class="mono" type="text" inputmode="decimal" placeholder="e.g. 65M or 1.5 crore" autocomplete="off" />
+            <button id="btn-submit-fermi" class="btn btn-primary" type="button">Lock In</button>
+          </div>
+          <div id="fermi-parsed" class="parsed-preview mono">Type a number — shortcuts: K, Lakh, M, Cr, B</div>
+          <div class="quick-mults" role="group" aria-label="Quick unit multipliers">
+            <button type="button" class="mult-pill" data-suffix="K">+K (Thousand)</button>
+            <button type="button" class="mult-pill" data-suffix=" Lakh">+Lakh</button>
+            <button type="button" class="mult-pill" data-suffix="M">+M (Million)</button>
+            <button type="button" class="mult-pill" data-suffix=" Cr">+Crore</button>
+            <button type="button" class="mult-pill" data-suffix="B">+B (Billion)</button>
+          </div>
+
+          <div class="guess-extras">
+            <label class="toggle-chip">
+              <input id="fermi-double" type="checkbox" />
+              <span>⚡ 2x Confidence Lock <small>(+50% pts if within 2x, -150 if &gt;5x off)</small></span>
+            </label>
+            <button id="btn-use-hint" class="btn btn-secondary btn-sm" type="button">💡 Spend Clue Token</button>
+          </div>
+
+          <details class="scratchpad">
+            <summary>🧮 Fermi Scratchpad Calculator (optional)</summary>
+            <div class="scratchpad-body">
+              <p class="muted small-text">Try quick math like <code>8B * 3 / 365</code> or <code>100k * 2.8 / 24</code></p>
+              <div class="join-row">
+                <label for="calc-expr" class="sr-only">Math expression</label>
+                <input id="calc-expr" class="mono" type="text" placeholder="8B * 3 / 365" />
+                <button id="btn-calc-use" class="btn btn-secondary btn-sm" type="button">Use Result</button>
+              </div>
+              <div id="calc-output" class="parsed-preview mono">= ?</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Range Sniper Input -->
+        <div id="input-range" class="guess-input-area hidden">
+          <div class="field-row">
+            <div class="field grow">
+              <label for="range-min">Minimum Bound</label>
+              <input id="range-min" class="mono" type="text" inputmode="decimal" placeholder="e.g. 20M" />
+              <div id="range-min-parsed" class="parsed-preview mono">—</div>
+            </div>
+            <div class="field grow">
+              <label for="range-max">Maximum Bound</label>
+              <input id="range-max" class="mono" type="text" inputmode="decimal" placeholder="e.g. 100M" />
+              <div id="range-max-parsed" class="parsed-preview mono">—</div>
+            </div>
+          </div>
+          <div class="guess-extras">
+            <button id="btn-use-hint-range" class="btn btn-secondary btn-sm" type="button">💡 Spend Clue Token</button>
+            <button id="btn-submit-range" class="btn btn-primary" type="button">Lock In Range</button>
+          </div>
+        </div>
+
+        <!-- Mind-Read Input -->
+        <div id="input-mind" class="guess-input-area hidden">
+          <div id="mind-choices" class="mind-choices hidden"></div>
+          <div id="mind-slider-wrap" class="mind-slider-wrap">
+            <div class="mind-num-display mono">
+              <span id="mind-picked-val">50</span>
+            </div>
+            <label for="mind-slider" class="sr-only">Pick a number</label>
+            <input id="mind-slider" type="range" min="0" max="100" value="50" />
+            <div class="join-row">
+              <label for="mind-input" class="sr-only">Number value</label>
+              <input id="mind-input" class="mono" type="number" min="0" max="100" value="50" />
+              <button id="btn-submit-mind" class="btn btn-primary" type="button">Lock In Pick</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Poll Oracle Input -->
+        <div id="input-poll" class="guess-input-area hidden">
+          <div class="poll-step">
+            <span class="small-label">Step 1: Your Honest Answer</span>
+            <div class="poll-vote-row">
+              <button id="btn-poll-yes" class="poll-vote-btn" type="button" aria-pressed="false">Yes</button>
+              <button id="btn-poll-no" class="poll-vote-btn" type="button" aria-pressed="false">No</button>
+            </div>
+          </div>
+          <div class="poll-step">
+            <span class="small-label">Step 2: Predict What % of This Room Picks "<span id="poll-yes-ref">Yes</span>"</span>
+            <div class="mind-num-display mono" id="poll-pct-display">50%</div>
+            <label for="poll-slider" class="sr-only">Predicted percentage</label>
+            <input id="poll-slider" type="range" min="0" max="100" value="50" />
+          </div>
+          <div class="bet-footer">
+            <button id="btn-submit-poll" class="btn btn-primary btn-lg" type="button">Lock In Vote &amp; Prediction</button>
+          </div>
+        </div>
+
+        <!-- Brain Traps Input -->
+        <div id="input-traps" class="guess-input-area hidden">
+          <span class="small-label">Tap the True Answer (Speed Bonus Applies!)</span>
+          <div id="trap-options" class="trap-options-grid"></div>
+        </div>
+
+        <div id="submitted-banner" class="submitted-banner hidden" role="status">
+          ✅ Locked in! You can still update your answer until everyone submits.
+        </div>
+      </section>
+
+      <!-- BETTING VIEW -->
+      <section id="view-betting" class="card hidden">
+        <div class="bet-header">
+          <h2>🪙 Side-Bet Time!</h2>
+          <p class="muted">Guesses are sorted lowest to highest. Place up to <strong>2 chips</strong> on the guess(es) closest to the real answer (+200 pts per winning chip!).</p>
+          <div class="chips-remaining mono">Chips selected: <strong id="bet-chips-count">0</strong> / 2</div>
+        </div>
+        <div id="bet-cards" class="bet-grid"></div>
+        <div class="bet-footer">
+          <button id="btn-submit-bet" class="btn btn-primary btn-lg" type="button">Lock In Bets</button>
+        </div>
+      </section>
+
+      <!-- REVEAL VIEW -->
+      <section id="view-reveal" class="card hidden">
+        <div class="reveal-answer-box">
+          <span class="small-label">THE ACTUAL ANSWER IS</span>
+          <div id="reveal-answer" class="reveal-answer-value">—</div>
+          <p id="reveal-explanation" class="reveal-explanation"></p>
+        </div>
+
+        <div id="reveal-rows" class="reveal-rows"></div>
+
+        <div class="reaction-bar" role="group" aria-label="Quick reactions">
+          <span class="muted small-text">React:</span>
+          <button class="react-btn" data-emoji="🤯" type="button" aria-label="Mind blown">🤯</button>
+          <button class="react-btn" data-emoji="🎯" type="button" aria-label="Bullseye">🎯</button>
+          <button class="react-btn" data-emoji="😂" type="button" aria-label="Laugh">😂</button>
+          <button class="react-btn" data-emoji="💀" type="button" aria-label="Dead">💀</button>
+          <button class="react-btn" data-emoji="🔥" type="button" aria-label="Fire">🔥</button>
+          <button class="react-btn" data-emoji="👏" type="button" aria-label="Applause">👏</button>
+        </div>
+
+        <div class="reveal-footer">
+          <button id="btn-next-round" class="btn btn-primary btn-lg hidden" type="button">Next Round →</button>
+          <div id="reveal-wait-host" class="waiting-banner hidden">Waiting for host to continue...</div>
+        </div>
+      </section>
+
+      <!-- LIVE PLAYER STATUS STRIP -->
+      <section class="card status-strip" aria-label="Live player status">
+        <div id="game-player-pills" class="player-pills"></div>
+      </section>
+    </main>
+
+    <!-- PODIUM SCREEN -->
+    <main id="screen-podium" class="screen hidden">
+      <section class="card podium-card">
+        <div class="podium-header">
+          <span class="hero-badge">Match Complete!</span>
+          <h2>🏆 Final Standings</h2>
+        </div>
+        <div id="podium-standings" class="podium-standings"></div>
+        <div class="podium-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-lg hidden" type="button">🔄 Back to Lobby (Switch Game / Play Again)</button>
+          <div id="podium-wait-host" class="waiting-banner hidden">Waiting for host to start the next match...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>📜 Round Recap</h3>
+        <div id="podium-history" class="history-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/questions.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/transport.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
